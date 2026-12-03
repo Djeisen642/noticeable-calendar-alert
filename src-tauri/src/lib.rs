@@ -90,6 +90,16 @@ pub fn run() {
             oauth::token_clear,
         ])
         .setup(|app| {
+            // A calendar alert that isn't running misses the meeting. Register
+            // before anything else can fail, and don't let a registry write
+            // take the app down — the tray still works if launch-at-login
+            // couldn't be set. Idempotent, and rewritten every launch so the
+            // entry tracks wherever this copy was installed.
+            #[cfg(windows)]
+            if let Err(err) = enable_launch_at_login(&app.package_info().name) {
+                eprintln!("Could not enable launch at login: {err}");
+            }
+
             // On macOS this is a menu-bar-only utility: keep it out of the Dock
             // and the app switcher by running as an Accessory app. Without this
             // the app shows a Dock icon in addition to the tray item.
@@ -183,6 +193,25 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Register the running executable under `HKCU\...\Run`, the same key Task
+/// Tracker uses. HKCU, not HKLM, so this needs no elevation. The value name is
+/// the product name, which is what Windows shows in Startup Apps.
+///
+/// Removing the entry is deliberately not offered: Windows' own Startup Apps
+/// toggle disables it without deleting the value, and deleting it here would
+/// undo that on the next launch.
+#[cfg(windows)]
+fn enable_launch_at_login(product_name: &str) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|err| err.to_string())?;
+    let path = exe.to_str().ok_or("install path is not valid Unicode")?;
+
+    let key = windows_registry::CURRENT_USER
+        .create("Software\\Microsoft\\Windows\\CurrentVersion\\Run")
+        .map_err(|err| err.to_string())?;
+    key.set_string(product_name, path)
+        .map_err(|err| err.to_string())
 }
 
 /// Anchor the overlay against the right edge of the best available display.

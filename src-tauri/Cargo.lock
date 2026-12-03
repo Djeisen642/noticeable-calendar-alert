@@ -2307,6 +2307,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "urlencoding",
+ "windows-registry",
 ]
 
 [[package]]
