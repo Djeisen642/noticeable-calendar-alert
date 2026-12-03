@@ -3,7 +3,7 @@ mod oauth;
 use tauri::{
     menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
-    Emitter, Manager, WebviewWindow,
+    Emitter, Manager, Runtime, WebviewWindow,
 };
 
 /// Holds the single tray auth item so the frontend can relabel it as the
@@ -45,6 +45,14 @@ fn set_tray_status(
         .map_err(|err| err.to_string())
 }
 
+/// Park the overlay on the right edge of the largest connected display, or the
+/// OS primary ("main") monitor when enumeration fails.
+#[tauri::command]
+fn position_overlay(window: WebviewWindow) -> Result<(), String> {
+    position_overlay_right(&window);
+    Ok(())
+}
+
 /// Toggle mouse click-through for a window.
 ///
 /// When `enabled` is `true`, the window ignores cursor events so clicks pass
@@ -72,6 +80,7 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
+            position_overlay,
             set_click_through,
             set_auth_menu_label,
             set_tray_status,
@@ -176,19 +185,13 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 
-/// Anchor the overlay against the right edge of the largest connected
-/// monitor (by pixel area), not just whichever one the window happens to
-/// report as "current" — on a fresh launch that's an arbitrary primary
-/// display, which on a multi-monitor setup is often the smaller one.
-fn position_overlay_right(window: &WebviewWindow) {
+/// Anchor the overlay against the right edge of the best available display.
+fn position_overlay_right<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     let Ok(size) = window.outer_size() else {
         return;
     };
 
-    // Fall back to `current_monitor` if enumeration fails or reports nothing,
-    // rather than leaving the window wherever it was created.
-    let monitor = largest_monitor(window).or_else(|| window.current_monitor().ok().flatten());
-    let Some(monitor) = monitor else {
+    let Some(monitor) = target_monitor(window) else {
         return;
     };
 
@@ -203,6 +206,14 @@ fn position_overlay_right(window: &WebviewWindow) {
     let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
 }
 
+/// Largest display first (often the external monitor), then the OS primary
+/// ("main" monitor), then whatever display currently owns the window.
+fn target_monitor<R: Runtime>(window: &tauri::WebviewWindow<R>) -> Option<tauri::Monitor> {
+    largest_monitor(window)
+        .or_else(|| window.primary_monitor().ok().flatten())
+        .or_else(|| window.current_monitor().ok().flatten())
+}
+
 /// Pick the connected monitor with the greatest pixel area (width × height).
 ///
 /// On a tie (e.g. two identical monitors), `max_by_key` returns the *last*
@@ -210,10 +221,13 @@ fn position_overlay_right(window: &WebviewWindow) {
 /// guaranteed stable across launches. Harmless in practice since "largest" is
 /// ambiguous anyway when sizes match, but worth knowing if the overlay ever
 /// seems to swap sides on an identical dual-monitor setup.
-fn largest_monitor(window: &WebviewWindow) -> Option<tauri::Monitor> {
+fn largest_monitor<R: Runtime>(window: &tauri::WebviewWindow<R>) -> Option<tauri::Monitor> {
     let monitors = window.available_monitors().ok()?;
-    monitors.into_iter().max_by_key(|monitor| {
-        let size = monitor.size();
-        u64::from(size.width) * u64::from(size.height)
-    })
+    monitors
+        .into_iter()
+        .max_by_key(|monitor| monitor_pixel_area(monitor.size()))
+}
+
+fn monitor_pixel_area(size: &tauri::PhysicalSize<u32>) -> u64 {
+    u64::from(size.width) * u64::from(size.height)
 }
