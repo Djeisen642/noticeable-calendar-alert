@@ -12,6 +12,8 @@ flame), and pops a speech bubble with the meeting title and a **Join Call**
 button — or, for a meeting with no video link, a **View Event** button that
 opens the event on Google Calendar. In the final minute the character starts hopping while the countdown
 pulses red, so the alert gets harder to ignore exactly when it should.
+It registers itself to launch at login, since an alert that isn't running
+misses the meeting.
 
 Built with **Tauri v2** + **Vanilla TypeScript + Vite** — no React, no UI
 framework — for the smallest possible memory footprint and butter-smooth,
