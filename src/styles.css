@@ -1337,6 +1337,101 @@ body {
   }
 }
 
+/* ---------- The hare ---------- */
+
+/* The hare's parts rotate around their own geometry. The ears flick from
+   their roots; the watch lid hinges along its top edge. */
+.character #ear-left,
+.character #ear-right,
+.character #watch-lid {
+  transform-box: fill-box;
+}
+
+.character #ear-left,
+.character #ear-right {
+  transform-origin: 50% 100%; /* where the ear meets the skull */
+}
+
+.character #watch-lid {
+  transform-origin: 50% 0%; /* the hinge at the bow */
+}
+
+/* Both arms pivot at the shoulders, pinned in viewBox coordinates: the watch
+   stretches the raised arm's box and the cloak hides the resting one's
+   shoulder. Keep in sync with the shoulders in lib/characters/hare.ts. */
+.character[data-character='hare'] #arm-rest {
+  transform-box: view-box;
+  transform-origin: 45px 97px;
+}
+
+.character[data-character='hare'] #arm-wave {
+  transform-box: view-box;
+  transform-origin: 94px 98px;
+}
+
+/* The greeting: the watch arm comes up (the shared raise), the lid snaps
+   open and he shakes the watch at you instead of waving. The lid's flip must
+   finish inside WAVE_HOLD_MS (animation.ts) so it reads before the bubble. */
+.character[data-character='hare'][data-state='waving'] #arm-wave {
+  animation: watch-shake 620ms ease-in-out var(--arm-raise-duration) infinite;
+}
+
+.character[data-state='waving'] #watch-lid {
+  animation: lid-flip 700ms ease-out var(--arm-raise-duration) both;
+}
+
+/* Life sign: the right ear flicks now and then. */
+.character.is-onstage #ear-right {
+  animation: ear-flick 4600ms ease-in-out infinite;
+}
+
+/* Starts and ends at 0deg so the handoff from the raise is seamless. */
+@keyframes watch-shake {
+  0%,
+  50%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* Flipping past the hinge mirrors the lid above the bow, showing the face. */
+@keyframes lid-flip {
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(-1.08);
+  }
+  100% {
+    transform: scaleY(-1);
+  }
+}
+
+@keyframes ear-flick {
+  0%,
+  84%,
+  96%,
+  100% {
+    transform: rotate(0deg);
+  }
+  87% {
+    transform: rotate(12deg);
+  }
+  90.5% {
+    transform: rotate(-4deg);
+  }
+  93.5% {
+    transform: rotate(5deg);
+  }
+}
+
 /* Respect users who ask the OS to minimize motion: no keyframe animation at
    all, and transitions collapse to (effectively) instant state changes. */
 @media (prefers-reduced-motion: reduce) {
