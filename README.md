@@ -1,14 +1,15 @@
 # Noticeable Calendar Alert
 
 <img align="right" src="docs/knight.svg" alt="The knight mascot, waving, with a greatsword planted at his side" width="140" height="190">
+<img align="right" src="docs/hare.svg" alt="The russet hare mascot in a short charcoal cloak, holding up a brass pocket watch" width="140" height="190">
 <img align="right" src="docs/dragon.svg" alt="The crimson dragon mascot, roaring under swept-back horns and a jagged crest, with veined bat wings and a cream underbelly" width="140" height="190">
 
 An ultra-lightweight, open-source Windows **system-tray utility** that watches
 your Google Calendar and, right before a meeting starts, summons an
 **always-on-top** overlay: a vector mascot — the cast rotates between a
-**knight** and a **fire-breathing dragon** — marches in from the right edge
-of your screen, waves (the dragon punctuates the greeting with a burst of
-flame), and pops a speech bubble with the meeting title and a **Join Call**
+**knight**, a **wizard**, a messenger **owl** and a pocket-watch **hare** —
+marches in from the right edge of your screen, waves (the hare holds up his
+watch and snaps the lid open instead), and pops a speech bubble with the meeting title and a **Join Call**
 button — or, for a meeting with no video link, a **View Event** button that
 opens the event on Google Calendar. In the final minute the character starts hopping while the countdown
 pulses red, so the alert gets harder to ignore exactly when it should.
@@ -42,7 +43,7 @@ src/
     countdown.test.ts  # Vitest specs for the delta calculations
     calendar.ts        # Google Calendar sync interface + deterministic mock
     action.ts          # Bubble button: join link, else the event page (unit-tested)
-    characters/        # The mascot cast — contract, knight, dragon, rotation
+    characters/        # The mascot cast — contract, one module per mascot, rotation
     animation.ts       # OverlayAnimator (walk → wave → bubble → presenting)
     tauri.ts           # Optional bridge to the Tauri runtime (degrades in browser)
 src-tauri/

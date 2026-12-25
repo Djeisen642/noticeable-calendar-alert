@@ -63,6 +63,7 @@ src/
       character.ts        # Character interface + core part-id contract + mountCharacter
       knight.ts           # The herald knight
       dragon.ts           # The crimson dragon (wings, tail, fire breath)
+      hare.ts             # The pocket-watch hare (ear flick, watch-lid greeting)
       roster.ts(.test)    # CHARACTERS + CharacterRotation + factory
       characters.test.ts  # Per-character id/docs/styles.css guards
     bubble.ts(.test)    # Bubble content model: heading + the simultaneous-meeting list

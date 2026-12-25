@@ -9,12 +9,13 @@
 
 import type { Character } from './character.ts';
 import { DRAGON } from './dragon.ts';
+import { HARE } from './hare.ts';
 import { KNIGHT } from './knight.ts';
 import { OWL } from './owl.ts';
 import { WIZARD } from './wizard.ts';
 
 /** The cast, in the order alerts cycle through it. */
-export const CHARACTERS: readonly Character[] = [KNIGHT, WIZARD, OWL];
+export const CHARACTERS: readonly Character[] = [KNIGHT, WIZARD, OWL, HARE];
 
 /**
  * Benched cast members: fully drawn, doc'd, and CSS-wired, but excluded from
